@@ -25,6 +25,35 @@ public final class PartitionDiagnostics {
     public static Review review(PartitionedAggregator.Snapshot snapshot, Profile profile) {
         return new Review(profile, gate(snapshot, profile.maxSkewMillis(), profile.maxUninitialized()));
     }
+    public record Evidence(Review review, String sha256) {}
+    public static Evidence evidence(PartitionedAggregator.Snapshot snapshot, Profile profile) {
+        var review = review(snapshot, profile);
+        var fields = new ArrayList<String>(List.of("streamforge-watermark-v1",
+                profile.profileId(), Integer.toString(profile.revision()),
+                profile.maxSkewMillis().toString(), Integer.toString(profile.maxUninitialized()),
+                Boolean.toString(review.gate().passed()), String.join(",", review.gate().findings())));
+        for (var entry : new java.util.TreeMap<>(snapshot.partitions()).entrySet()) {
+            fields.add(entry.getKey());
+            fields.add(Boolean.toString(entry.getValue().active()));
+            fields.add(Long.toString(entry.getValue().watermark()));
+        }
+        return new Evidence(review, evidenceDigest(fields.toArray(String[]::new)));
+    }
+
+    private static String evidenceDigest(String... fields) {
+        try {
+            var digest = java.security.MessageDigest.getInstance("SHA-256");
+            for (String field : fields) {
+                byte[] raw = field.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                digest.update(java.nio.ByteBuffer.allocate(4).putInt(raw.length).array());
+                digest.update(raw);
+            }
+            return java.util.HexFormat.of().formatHex(digest.digest());
+        } catch (java.security.NoSuchAlgorithmException error) {
+            throw new IllegalStateException("SHA-256 unavailable", error);
+        }
+    }
+
     /** A snapshot-only gate; idle or uninitialized partitions are not evidence of alignment. */
     public static Gate gate(PartitionedAggregator.Snapshot snapshot, BigInteger maxSkewMillis,
             int maxUninitialized) {
