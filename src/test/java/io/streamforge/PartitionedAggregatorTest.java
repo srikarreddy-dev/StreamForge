@@ -13,6 +13,12 @@ public final class PartitionedAggregatorTest {
         check(summary.skewMillis().equals(java.math.BigInteger.valueOf(50)));
         var initial=PartitionDiagnostics.summarize(new PartitionedAggregator(100,0,Set.of("x")).snapshot());
         check(initial.uninitialized()==1&&initial.minimum().isEmpty());
+        check(PartitionDiagnostics.gate(a.snapshot(),java.math.BigInteger.valueOf(50),0).passed());
+        check(PartitionDiagnostics.gate(a.snapshot(),java.math.BigInteger.valueOf(49),0)
+                .findings().equals(java.util.List.of("skew_limit")));
+        var emptyGate=PartitionDiagnostics.gate(new PartitionedAggregator(100,0,Set.of("x")).snapshot(),
+                java.math.BigInteger.ZERO,1);
+        check(!emptyGate.passed()&&emptyGate.findings().contains("no_initialized_watermarks"));
         var saved=a.snapshot();
         var restored=PartitionedAggregator.restore(saved);
         check(restored.snapshot().equals(saved));
@@ -25,6 +31,7 @@ public final class PartitionedAggregatorTest {
         check(restored.idle("p0").isEmpty());
         check(restored.idle("p1").isEmpty());
         check(restored.stats().watermark()==100);
+        check(!PartitionDiagnostics.gate(restored.snapshot(),java.math.BigInteger.ZERO,0).passed());
         System.out.println("PASS: partition minimum, idleness, restore and late events");
     }
 }
