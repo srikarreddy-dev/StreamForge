@@ -1,5 +1,9 @@
 # StreamForge
 
+## v0.4.0 milestone
+
+SlidingAggregator implements overlapping event-time windows with bounded fan-out and state, allowed lateness, checked arithmetic and atomic event updates. The existing disk checkpoint format is for tumbling windows only; sliding state is in memory.
+
 ## v0.3.0 milestone
 
 CheckpointFile writes bounded CRC32-checked snapshots with atomic filesystem replacement, including window size, watermark, lateness and open aggregates. Restore validates state. No sink transaction, fsync durability or exactly-once claim; CRC is not authentication.
