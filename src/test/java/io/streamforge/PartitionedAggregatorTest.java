@@ -23,6 +23,10 @@ public final class PartitionedAggregatorTest {
         var review=PartitionDiagnostics.review(a.snapshot(),profile);
         check(review.profile().equals(profile)&&!review.gate().passed());
         check(review.gate().findings().equals(java.util.List.of("skew_limit")));
+        var evidence=PartitionDiagnostics.evidence(a.snapshot(),profile);
+        check(evidence.equals(PartitionDiagnostics.evidence(a.snapshot(),profile)));
+        check(!evidence.sha256().equals(PartitionDiagnostics.evidence(a.snapshot(),
+                new PartitionDiagnostics.Profile(1,"ops",3,java.math.BigInteger.valueOf(49),0)).sha256()));
         try { new PartitionDiagnostics.Profile(2,"ops",1,java.math.BigInteger.ZERO,0);
             throw new AssertionError("invalid schema"); }
         catch (IllegalArgumentException expected) { /* expected */ }

@@ -48,3 +48,7 @@ Call `PartitionDiagnostics.gate(snapshot, BigInteger.valueOf(1000), 0)` for a ma
 ## Versioned review profile (local collaboration preview)
 
 Call `PartitionDiagnostics.review(snapshot, new PartitionDiagnostics.Profile(1, "ops", 2, BigInteger.valueOf(1000), 0))`. The report carries the versioned thresholds and snapshot gate findings. Invalid schema/revision, oversized or negative skew and invalid partition limits fail. Keep typed profiles in source control; the check never changes state or establishes distributed synchronization.
+
+## Audit evidence preview
+
+Call `PartitionDiagnostics.evidence(snapshot, profile)` to bind sorted partition IDs, activity flags, watermarks and profile thresholds to the gate. It excludes event contents and is not a full checkpoint hash. Length-prefixed UTF-8 fields are hashed; retain the digest independently. Not signed or immutable logging.
