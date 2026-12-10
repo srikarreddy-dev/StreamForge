@@ -8,6 +8,11 @@ public final class PartitionedAggregatorTest {
         check(a.accept("p1",new WindowedAggregator.Event("x",20,7)));
         check(a.advance("p0",100).isEmpty());
         check(a.advance("p1",50).isEmpty());
+        var summary=PartitionDiagnostics.summarize(a.snapshot());
+        check(summary.active()==2&&summary.minimum().orElseThrow()==50);
+        check(summary.skewMillis().equals(java.math.BigInteger.valueOf(50)));
+        var initial=PartitionDiagnostics.summarize(new PartitionedAggregator(100,0,Set.of("x")).snapshot());
+        check(initial.uninitialized()==1&&initial.minimum().isEmpty());
         var saved=a.snapshot();
         var restored=PartitionedAggregator.restore(saved);
         check(restored.snapshot().equals(saved));
