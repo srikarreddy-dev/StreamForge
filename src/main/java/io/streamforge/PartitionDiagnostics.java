@@ -11,6 +11,20 @@ public final class PartitionDiagnostics {
     public record Summary(int active, int uninitialized, OptionalLong minimum,
             OptionalLong maximum, BigInteger skewMillis) {}
     public record Gate(Summary summary, List<String> findings, boolean passed) {}
+    public record Profile(int schemaVersion, String profileId, int revision,
+            BigInteger maxSkewMillis, int maxUninitialized) {
+        public Profile {
+            if (schemaVersion != 1 || profileId == null || !profileId.matches("[A-Za-z0-9_-]{1,64}")
+                    || revision < 1 || maxSkewMillis == null || maxSkewMillis.signum() < 0
+                    || maxSkewMillis.bitLength() > 64 || maxUninitialized < 0 || maxUninitialized > 1024) {
+                throw new IllegalArgumentException("invalid watermark profile");
+            }
+        }
+    }
+    public record Review(Profile profile, Gate gate) {}
+    public static Review review(PartitionedAggregator.Snapshot snapshot, Profile profile) {
+        return new Review(profile, gate(snapshot, profile.maxSkewMillis(), profile.maxUninitialized()));
+    }
     /** A snapshot-only gate; idle or uninitialized partitions are not evidence of alignment. */
     public static Gate gate(PartitionedAggregator.Snapshot snapshot, BigInteger maxSkewMillis,
             int maxUninitialized) {
