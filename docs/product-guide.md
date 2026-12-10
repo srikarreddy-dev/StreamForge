@@ -44,3 +44,7 @@ No LICENSE file is present and the README does not declare reuse rights. Public 
 ## Partition skew gate preview
 
 Call `PartitionDiagnostics.gate(snapshot, BigInteger.valueOf(1000), 0)` for a maximum initialized-active watermark skew of 1,000 ms and zero uninitialized active partitions. Findings include skew_limit, uninitialized_limit, no_active_partitions and no_initialized_watermarks. Empty/all-idle/uninitialized snapshots cannot pass merely because computed skew is zero. This reports one local snapshot; it does not advance watermarks or establish distributed synchronization.
+
+## Versioned review profile (local collaboration preview)
+
+Call `PartitionDiagnostics.review(snapshot, new PartitionDiagnostics.Profile(1, "ops", 2, BigInteger.valueOf(1000), 0))`. The report carries the versioned thresholds and snapshot gate findings. Invalid schema/revision, oversized or negative skew and invalid partition limits fail. Keep typed profiles in source control; the check never changes state or establishes distributed synchronization.

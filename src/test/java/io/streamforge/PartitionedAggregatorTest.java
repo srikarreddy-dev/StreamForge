@@ -19,6 +19,13 @@ public final class PartitionedAggregatorTest {
         var emptyGate=PartitionDiagnostics.gate(new PartitionedAggregator(100,0,Set.of("x")).snapshot(),
                 java.math.BigInteger.ZERO,1);
         check(!emptyGate.passed()&&emptyGate.findings().contains("no_initialized_watermarks"));
+        var profile=new PartitionDiagnostics.Profile(1,"ops",2,java.math.BigInteger.valueOf(49),0);
+        var review=PartitionDiagnostics.review(a.snapshot(),profile);
+        check(review.profile().equals(profile)&&!review.gate().passed());
+        check(review.gate().findings().equals(java.util.List.of("skew_limit")));
+        try { new PartitionDiagnostics.Profile(2,"ops",1,java.math.BigInteger.ZERO,0);
+            throw new AssertionError("invalid schema"); }
+        catch (IllegalArgumentException expected) { /* expected */ }
         var saved=a.snapshot();
         var restored=PartitionedAggregator.restore(saved);
         check(restored.snapshot().equals(saved));
