@@ -23,3 +23,5 @@ jobs:
       - run: mkdir -p build/classes
       - run: javac -Xlint:all -Werror -d build/classes $(find src -name '*.java')
       - run: java -ea -cp build/classes io.streamforge.WindowedAggregatorTest
+
+      - run: java -ea -cp build/classes io.streamforge.CheckpointFileTest
