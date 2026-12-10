@@ -27,3 +27,6 @@ jobs:
       - run: java -ea -cp build/classes io.streamforge.CheckpointFileTest
 
       - run: java -ea -cp build/classes io.streamforge.SlidingAggregatorTest
+
+      - run: java -ea -cp build/classes io.streamforge.PartitionedAggregatorTest
+      - run: java -ea -cp build/classes io.streamforge.PartitionBenchmark

@@ -1,5 +1,9 @@
 # StreamForge
 
+## v0.9.0 development preview
+
+Partition-aware watermarks, explicit idleness, coordinator snapshots, event accounting and a synthetic benchmark. See [milestones and limits](docs/v0.9.md). AI-assisted educational implementation.
+
 ## v0.4.0 milestone
 
 SlidingAggregator implements overlapping event-time windows with bounded fan-out and state, allowed lateness, checked arithmetic and atomic event updates. The existing disk checkpoint format is for tumbling windows only; sliding state is in memory.
